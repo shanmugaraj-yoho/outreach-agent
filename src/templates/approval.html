@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Email Approval UI</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 850px; margin: 30px auto; padding: 0 15px; background: #f9f9f9; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+    .research { background: #f1f5f9; padding: 10px; border-radius: 4px; font-size: 13px; margin: 10px 0; }
+    pre { white-space: pre-wrap; font-family: inherit; background: #fafafa; padding: 10px; border: 1px solid #eee; }
+    .buttons { display: flex; gap: 8px; margin-top: 12px; }
+    button { padding: 7px 14px; border: none; border-radius: 4px; cursor: pointer; color: #fff; font-weight: bold; }
+    .btn-approve { background: #16a34a; }
+    .btn-edit { background: #2563eb; }
+    .btn-reject { background: #dc2626; }
+    .btn-cancel { background: #6b7280; }
+    .box { margin-top: 12px; padding: 12px; border: 1px solid #ddd; background: #fdfdfd; display: none; }
+    input, textarea { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 6px; }
+    .log-item { padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>Outreach Draft Approval Queue</h2>
+    <div>
+      Reviewer: <input id="reviewer" type="text" value="Alex Rivera" style="width: 150px; display: inline;" />
+    </div>
+  </div>
+
+  <h3>Pending Drafts (Status: DRAFT)</h3>
+  <div id="drafts">Loading...</div>
+
+  <h3>Decision History (Database Log)</h3>
+  <div class="card" id="decisions">No decisions yet.</div>
+
+  <script>
+    async function loadData() {
+      const [draftsRes, decRes] = await Promise.all([
+        fetch("/api/drafts?status=DRAFT"),
+        fetch("/api/decisions")
+      ]);
+      const { drafts } = await draftsRes.json();
+      const { decisions } = await decRes.json();
+
+      const draftsDiv = document.getElementById("drafts");
+      if (!drafts.length) {
+        draftsDiv.innerHTML = "<div class='card'>No DRAFT emails waiting for review.</div>";
+      } else {
+        draftsDiv.innerHTML = drafts.map(d => `
+          <div class="card">
+            <strong>${d.company}</strong> — ${d.contact_name} (${d.email}) <span>[${d.status}]</span>
+
+            <div class="research">
+              <strong>Research Summary:</strong><br/>
+              ${d.research_summary || "No research"}
+            </div>
+
+            <div id="view-${d.id}">
+              <p><strong>Subject:</strong> ${d.subject}</p>
+              <pre>${d.body}</pre>
+            </div>
+
+            <!-- Edit Box -->
+            <div id="edit-box-${d.id}" class="box">
+              <label>Edit Subject:</label>
+              <input id="subj-${d.id}" type="text" value="${d.subject.replace(/"/g, '&quot;')}" />
+              <label>Edit Body:</label>
+              <textarea id="body-${d.id}" rows="5">${d.body}</textarea>
+              <button class="btn-approve" onclick="decide(${d.id}, 'APPROVED', true)">Save & Approve</button>
+              <button class="btn-cancel" onclick="toggle('edit-box-${d.id}', false)">Cancel</button>
+            </div>
+
+            <!-- Reject Box -->
+            <div id="reject-box-${d.id}" class="box">
+              <label>Rejection Reason (Required):</label>
+              <input id="reason-${d.id}" type="text" placeholder="Enter reason..." />
+              <button class="btn-reject" onclick="decide(${d.id}, 'REJECTED', false)">Confirm Reject</button>
+              <button class="btn-cancel" onclick="toggle('reject-box-${d.id}', false)">Cancel</button>
+            </div>
+
+            <div class="buttons">
+              <button class="btn-approve" onclick="decide(${d.id}, 'APPROVED', false)">Approve</button>
+              <button class="btn-edit" onclick="toggle('edit-box-${d.id}', true)">Edit and Approve</button>
+              <button class="btn-reject" onclick="toggle('reject-box-${d.id}', true)">Reject</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const decDiv = document.getElementById("decisions");
+      decDiv.innerHTML = decisions.length
+        ? decisions.map(x => `
+            <div class="log-item">
+              <strong>[${x.decision}]</strong> ${x.company} — Reviewer: ${x.reviewer} | Time: ${x.decided_at}
+              ${x.reason ? `<br/>Reason: <em>${x.reason}</em>` : ""}
+            </div>
+          `).join("")
+        : "No decisions recorded yet.";
+    }
+
+    function toggle(elementId, show) {
+      document.getElementById(elementId).style.display = show ? "block" : "none";
+    }
+
+    async function decide(id, decision, isEdit) {
+      const reviewer = document.getElementById("reviewer").value.trim() || "Reviewer";
+      const payload = { decision, reviewer, reason: "" };
+
+      if (isEdit) {
+        payload.edited_subject = document.getElementById(`subj-${id}`).value;
+        payload.edited_body = document.getElementById(`body-${id}`).value;
+        payload.reason = "Edited and approved";
+      } else if (decision === "REJECTED") {
+        const reason = document.getElementById(`reason-${id}`).value.trim();
+        if (!reason) return alert("Please enter a rejection reason.");
+        payload.reason = reason;
+      } else {
+        payload.reason = "Approved as drafted";
+      }
+
+      const res = await fetch(`/api/drafts/${id}/decide`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) return alert("Failed to save decision.");
+      loadData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

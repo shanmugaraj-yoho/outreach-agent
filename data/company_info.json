@@ -1,0 +1,47 @@
+{
+  "Acme": {
+    "news": ["Acme expands automated supply chain facilities in Q3"],
+    "products": ["Industrial IoT Sensors", "Automated Assembly Robotics"],
+    "pain_points": ["Legacy ERP integration bottlenecks"]
+  },
+  "Globex": {
+    "news": ["Globex acquires regional freight carrier to boost last-mile delivery"],
+    "products": ["Global Fleet Management Suite"],
+    "pain_points": ["Rising cross-border customs delays"]
+  },
+  "Initech": {
+    "news": ["Initech migrates core banking software to hybrid cloud"],
+    "products": ["TPS Reporting Analytics"],
+    "pain_points": ["High technical debt in legacy modules"]
+  },
+  "Umbrella Corp": {
+    "news": ["Umbrella Corp opens new genomics research lab"],
+    "products": ["Automated Lab Diagnostics"],
+    "pain_points": ["Strict regulatory compliance tracking"]
+  },
+  "Stark Industries": {
+    "news": ["Stark Industries launches clean-grid micro-reactors"],
+    "products": ["Arc Energy Storage Systems"],
+    "pain_points": ["Complex defense supply chain security"]
+  },
+  "Wayne Enterprises": {
+    "news": ["Wayne Enterprises invests in smart-city infrastructure"],
+    "products": ["Applied Sciences R&D Solutions"],
+    "pain_points": ["Siloed data across global subsidiaries"]
+  },
+  "Hooli": {
+    "news": ["Hooli restructures cloud division after Q2 earnings"],
+    "products": ["Hooli Nucleus Platform"],
+    "pain_points": ["High customer churn in enterprise tier"]
+  },
+  "Pied Piper": {
+    "news": ["Pied Piper releases decentralized storage SDK"],
+    "products": ["Middle-Out Compression Engine"],
+    "pain_points": ["Scaling enterprise sales operations"]
+  },
+  "Cyberdyne Systems": {
+    "news": ["Cyberdyne Systems unveils next-gen autonomous defense processors"],
+    "products": ["Neural Net Processors"],
+    "pain_points": ["High compute power consumption"]
+  }
+}

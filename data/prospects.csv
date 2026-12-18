@@ -1,0 +1,12 @@
+company,contact_name,email,industry,size
+Acme,Jane Doe,jane.doe@acme.com,Manufacturing,500
+Globex,John Smith,john@globex.io,Logistics,1200
+Initech,Peter Gibbons,pgibbons@initech.com,Software,250
+Umbrella Corp,Alice Abernathy,alice@umbrellacorp.com,Biotech,5000
+Stark Industries,Pepper Potts,ppotts@stark.com,Defense & Energy,10000
+Wayne Enterprises,Lucius Fox,lfox@wayne.com,Conglomerate,8500
+Hooli,Gavin Belson,gavin@hooli.xyz,Technology,4000
+Pied Piper,Richard Hendricks,richard@piedpiper.com,Cloud Infrastructure,45
+Cyberdyne Systems,Miles Dyson,mdyson@cyberdyne.ai,Robotics,800
+Massive Dynamic,Nina Sharp,nsharp@massivedynamic.com,Research,3200
+,Invalid User,not-an-email,Retail,100
